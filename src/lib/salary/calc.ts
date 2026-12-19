@@ -1,13 +1,20 @@
 // 給与の自動計算ロジック（総支給・総控除・手取り・年間集計・前月比・年収予測・残業分析）。
-import type { SalaryRecordRow } from "@/types/salary";
+import type { CustomLineItem, SalaryRecordRow } from "@/types/salary";
 import { DEDUCTION_FIELDS, INCOME_FIELDS } from "./fields";
 
+// 減額金は旧データの自由項目でも減算する。データ自体は変更しない。
+export function signedIncomeItem(item: CustomLineItem): number {
+  return /減額金/.test(item.label) ? -Math.abs(item.amount) : item.amount;
+}
+export function incomeFieldAmount(key: string, value: number): number {
+  return key === "reduction" ? -Math.abs(value) : value;
+}
 // ---- 基本計算 ----
 
 // 総支給額 = すべての支給項目の合計（会社独自の自由項目を含む）
 export function totalIncome(record: SalaryRecordRow): number {
-  const fixed = INCOME_FIELDS.reduce((sum, field) => sum + (record[field.key] ?? 0), 0);
-  const custom = (record.custom_income_items ?? []).reduce((sum, item) => sum + item.amount, 0);
+  const fixed = INCOME_FIELDS.reduce((sum, field) => sum + incomeFieldAmount(field.key, record[field.key] ?? 0), 0);
+  const custom = (record.custom_income_items ?? []).reduce((sum, item) => sum + signedIncomeItem(item), 0);
   return fixed + custom;
 }
 

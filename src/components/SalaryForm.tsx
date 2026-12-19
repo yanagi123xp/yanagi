@@ -1,6 +1,7 @@
 "use client";
 
 // 給与登録・編集フォーム。新規登録画面(register)と履歴の編集画面の両方から使う共通部品。
+import { incomeFieldAmount, signedIncomeItem } from "@/lib/salary/calc";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { saveRecord, deleteRecord } from "@/lib/storage/salaryStore";
@@ -84,8 +85,8 @@ export default function SalaryForm({ initialRecord }: Props) {
 
   // 入力中の値からリアルタイムでプレビュー計算する
   const previewIncome =
-    INCOME_FIELDS.reduce((sum, f) => sum + (values[f.key] || 0), 0) +
-    customIncomeItems.reduce((sum, item) => sum + (item.amount || 0), 0);
+    INCOME_FIELDS.reduce((sum, f) => sum + incomeFieldAmount(f.key, values[f.key] || 0), 0) +
+    customIncomeItems.reduce((sum, item) => sum + signedIncomeItem(item), 0);
   const previewDeduction =
     DEDUCTION_FIELDS.reduce((sum, f) => sum + (values[f.key] || 0), 0) +
     customDeductionItems.reduce((sum, item) => sum + (item.amount || 0), 0);
@@ -178,7 +179,8 @@ export default function SalaryForm({ initialRecord }: Props) {
         </div>
       </section>
 
-      <FieldGroup title="支給" fields={INCOME_FIELDS} values={values} onChange={updateValue} />
+      <FieldGroup title="支給" fields={INCOME_FIELDS.filter(f => f.key !== "bonus")} values={values} onChange={updateValue} />
+      <FieldGroup title="ボーナス" fields={INCOME_FIELDS.filter(f => f.key === "bonus")} values={values} onChange={updateValue} />
       <CustomItemsEditor
         title="支給（その他の項目）"
         items={customIncomeItems}
@@ -194,6 +196,8 @@ export default function SalaryForm({ initialRecord }: Props) {
         placeholder="例）寮費"
       />
 
+      <p className="text-sm text-muted">過不足税額は明細どおりに入力してください。マイナスは還付、プラスは追加控除です。賞与はこの月の支給に合算します。</p>
+      <p className="text-sm text-muted">過不足税額は明細どおりに入力してください。マイナスは還付、プラスは追加控除です。賞与はこの月の支給に合算します。</p>
       <FieldGroup title="勤務情報" fields={WORK_FIELDS} values={values} onChange={updateValue} />
 
       <section>

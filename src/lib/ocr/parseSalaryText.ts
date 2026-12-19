@@ -20,16 +20,18 @@ const SYNONYMS: Partial<Record<NumericSalaryKey, string[]>> = {
   holiday_allowance: ["休日手当", "休日出勤手当"],
   other_allowance: ["その他手当", "諸手当"],
   bonus: ["賞与", "ボーナス"],
+  reduction: ["減額金"],
+  tax_adjustment: ["過不足税額", "年末調整額"],
   health_insurance: ["健康保険"],
   care_insurance: ["介護保険"],
   pension: ["厚生年金"],
   employment_insurance: ["雇用保険"],
   income_tax: ["所得税"],
   resident_tax: ["住民税"],
-  other_deduction: ["その他控除"],
+  other_deduction: ["その他控除", "その他"],
   overtime_hours: ["残業時間", "時間外労働時間"],
   holiday_work_hours: ["休日出勤時間", "休日労働時間"],
-  paid_leave_days: ["有給取得日数", "有給消化日数", "有給日数"],
+  paid_leave_days: ["有給取得日数", "有給消化日数", "有給日数", "有休日数"],
 };
 
 // 合計・総額など、内訳ではなく計算結果を表す行は自由項目として取り込まない
@@ -60,9 +62,10 @@ export type ParsedSalary = {
 
 // 円の金額：数字以外（カンマ・OCRノイズ）を全て取り除いて整数にする
 function extractYenNumber(text: string): number | null {
-  const digits = text.replace(/[^0-9]/g, "");
+  const normalized = text.normalize("NFKC").replace(/[−－–—]/g, "-");
+  const digits = normalized.replace(/[^0-9]/g, "");
   if (!digits) return null;
-  const value = Number(digits);
+  const value = Number(digits) * (/^\s*-/.test(normalized) ? -1 : 1);
   return Number.isFinite(value) ? value : null;
 }
 
@@ -89,6 +92,7 @@ function extractHoursNumber(text: string): number | null {
 }
 
 export function parseSalaryText(rawText: string): ParsedSalary {
+  rawText = rawText.normalize("NFKC").replace(/[−－–—]/g, "-");
   const lines = rawText
     .split(/\r?\n/)
     .map((line) => line.trim())
@@ -114,6 +118,10 @@ export function parseSalaryText(rawText: string): ParsedSalary {
       const noSpace = lines[i].replace(/\s+/g, "");
       const matchedSynonym = synonyms.find((s) => noSpace.includes(s));
       if (!matchedSynonym) continue;
+      // 回数・深夜残業を通常残業の金額や時間として拾わない
+      if (/回数|回$/.test(noSpace)) continue;
+      if (key === "overtime_hours" && /深夜|休日/.test(noSpace)) continue;
+      if (key === "other_deduction" && matchedSynonym === "その他" && !/^その他(?:[\d,.-]|$)/.test(noSpace)) continue;
 
       // ラベルの右側（同じ行）に数値がなければ、次の行を見る
       let numberSource = noSpace.slice(noSpace.indexOf(matchedSynonym) + matchedSynonym.length);
@@ -121,6 +129,7 @@ export function parseSalaryText(rawText: string): ParsedSalary {
       if (!/[0-9]/.test(numberSource) && i + 1 < lines.length) {
         numberSource = lines[i + 1].replace(/\s+/g, "");
         usedLineIndex = i + 1;
+        if (!/^[\d,.:円+\-]+$/.test(numberSource)) continue;
       }
 
       const value =
@@ -134,7 +143,7 @@ export function parseSalaryText(rawText: string): ParsedSalary {
         matchedCount += 1;
         consumedLines.add(i);
         consumedLines.add(usedLineIndex);
-        if (field.category === "income" || field.category === "deduction") {
+        if (key !== "tax_adjustment" && (field.category === "income" || field.category === "deduction")) {
           lineCategory.set(i, field.category);
           lineCategory.set(usedLineIndex, field.category);
         }
@@ -173,6 +182,7 @@ export function parseSalaryText(rawText: string): ParsedSalary {
 
     const noSpace = lines[i].replace(/\s+/g, "");
     const hasDigit = /[0-9]/.test(noSpace);
+    if (/銀行|振込|現金支給|過不足税額/.test(noSpace)) { section = "none"; continue; }
 
     if (!hasDigit) {
       // 「差引支給額」のような合計行は「支給額」を含んでしまうが見出しではないため、

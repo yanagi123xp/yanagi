@@ -25,6 +25,8 @@ export type SalaryRecordRow = {
   holiday_allowance: number;
   other_allowance: number;
   bonus: number;
+  reduction: number;
+  tax_adjustment: number;
   // 支給（自由項目：待機手当、資格ごとの手当など会社独自のもの）
   custom_income_items: CustomLineItem[];
   // 控除

@@ -41,7 +41,8 @@ export const INCOME_FIELDS: SalaryFieldDef[] = [
   { key: "night_shift_allowance", label: "深夜手当", category: "income", unit: "yen" },
   { key: "holiday_allowance", label: "休日手当", category: "income", unit: "yen" },
   { key: "other_allowance", label: "その他手当", category: "income", unit: "yen" },
-  { key: "bonus", label: "賞与", category: "income", unit: "yen" },
+  { key: "reduction", label: "減額金（支給から差引）", category: "income", unit: "yen" },
+  { key: "bonus", label: "賞与（ボーナス）", category: "income", unit: "yen" },
 ];
 
 // 【控除】項目
@@ -54,6 +55,8 @@ export const DEDUCTION_FIELDS: SalaryFieldDef[] = [
   { key: "resident_tax", label: "住民税", category: "deduction", unit: "yen" },
   { key: "other_deduction", label: "その他控除", category: "deduction", unit: "yen" },
 ];
+
+DEDUCTION_FIELDS.push({ key: "tax_adjustment", label: "過不足税額（マイナスは還付）", category: "deduction", unit: "yen" });
 
 // 【勤務情報】項目（金額ではなく時間・日数）
 export const WORK_FIELDS: SalaryFieldDef[] = [
