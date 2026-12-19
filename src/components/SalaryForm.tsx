@@ -20,6 +20,7 @@ import type { ParsedSalary } from "@/lib/ocr/parseSalaryText";
 
 type Props = {
   initialRecord?: SalaryRecordRow;
+  initialType?: "salary" | "bonus";
 };
 
 // フォーム編集中だけ使う、自由項目の1行分のデータ（Reactの一覧表示用に一時的なidを持たせる）
@@ -31,9 +32,10 @@ function toEditableItems(items: CustomLineItem[] | undefined): EditableItem[] {
 
 const MONTHS = Array.from({ length: 12 }, (_, i) => i + 1);
 
-export default function SalaryForm({ initialRecord }: Props) {
+export default function SalaryForm({ initialRecord, initialType = "salary" }: Props) {
   const router = useRouter();
   const isEdit = Boolean(initialRecord);
+  const [recordType, setRecordType] = useState<"salary" | "bonus">(initialRecord?.record_type ?? initialType);
 
   const now = new Date();
   const [year, setYear] = useState(initialRecord?.year ?? now.getFullYear());
@@ -103,6 +105,7 @@ export default function SalaryForm({ initialRecord }: Props) {
         .map((item) => ({ label: item.label.trim(), amount: item.amount }));
 
     const payload = {
+      record_type: recordType,
       year,
       month,
       pay_date: payDate || null,
@@ -132,6 +135,12 @@ export default function SalaryForm({ initialRecord }: Props) {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6 pb-10">
+      <section className="rounded-2xl border border-card-border bg-blue-50 p-4">
+        <LabeledInput label="明細の種類">
+          <select className="input" value={recordType} onChange={e => setRecordType(e.target.value as "salary" | "bonus")}><option value="salary">給与</option><option value="bonus">ボーナス（賞与）</option></select>
+        </LabeledInput>
+        <p className="mt-2 text-sm">同じ月の給与とボーナスを別々に保存できます。年間合計には両方を含めます。</p>
+      </section>
       <section>
         <ScanFromPhoto onScanned={handleScanned} />
         {scanMessage && (
@@ -179,8 +188,9 @@ export default function SalaryForm({ initialRecord }: Props) {
         </div>
       </section>
 
-      <FieldGroup title="支給" fields={INCOME_FIELDS.filter(f => f.key !== "bonus")} values={values} onChange={updateValue} />
-      <FieldGroup title="ボーナス" fields={INCOME_FIELDS.filter(f => f.key === "bonus")} values={values} onChange={updateValue} />
+      {recordType === "bonus" && <FieldGroup title="ボーナス支給額" fields={INCOME_FIELDS.filter(f => f.key === "bonus")} values={values} onChange={updateValue} />}
+      <FieldGroup title={recordType === "bonus" ? "その他の支給・減額" : "給与の支給"} fields={INCOME_FIELDS.filter(f => f.key !== "bonus" && (recordType === "salary" || f.key === "reduction" || values[f.key] !== 0))} values={values} onChange={updateValue} />
+      {recordType === "salary" && values.bonus !== 0 && <FieldGroup title="以前の合算登録分（賞与）" fields={INCOME_FIELDS.filter(f => f.key === "bonus")} values={values} onChange={updateValue} />}
       <CustomItemsEditor
         title="支給（その他の項目）"
         items={customIncomeItems}
@@ -196,8 +206,7 @@ export default function SalaryForm({ initialRecord }: Props) {
         placeholder="例）寮費"
       />
 
-      <p className="text-sm text-muted">過不足税額は明細どおりに入力してください。マイナスは還付、プラスは追加控除です。賞与はこの月の支給に合算します。</p>
-      <p className="text-sm text-muted">過不足税額は明細どおりに入力してください。マイナスは還付、プラスは追加控除です。賞与はこの月の支給に合算します。</p>
+      <p className="text-sm text-muted">過不足税額は明細どおりに入力してください。マイナスは還付、プラスは追加控除です。</p>
       <FieldGroup title="勤務情報" fields={WORK_FIELDS} values={values} onChange={updateValue} />
 
       <section>

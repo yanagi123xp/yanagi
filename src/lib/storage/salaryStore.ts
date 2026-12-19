@@ -75,11 +75,11 @@ export function saveRecord(input: SalaryRecordInput, id?: string): SaveResult {
   ensureInitialized();
 
   const duplicate = cache.find(
-    (r) => r.year === input.year && r.month === input.month && r.id !== id
+    (r) => r.year === input.year && r.month === input.month && (r.record_type ?? "salary") === (input.record_type ?? "salary") && r.id !== id
   );
   if (duplicate) {
     return {
-      error: `${input.year}年${input.month}月のデータは既に登録されています。履歴画面から編集してください。`,
+      error: `${input.year}年${input.month}月の${input.record_type === "bonus" ? "ボーナス" : "給与"}は既に登録されています。履歴画面から編集してください。`,
     };
   }
 

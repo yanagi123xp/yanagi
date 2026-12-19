@@ -27,7 +27,7 @@ export default function SalaryDetailPage() {
   return (
     <div>
       <h1 className="mb-6 text-lg font-bold text-gray-900">
-        {monthLabel(record.year, record.month)}の給与
+        {monthLabel(record.year, record.month)}の{record.record_type === "bonus" ? "ボーナス" : "給与"}
       </h1>
       <SalaryForm initialRecord={record} />
     </div>

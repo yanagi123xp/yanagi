@@ -29,8 +29,8 @@ export default function AnalyticsPage() {
     );
   }
 
-  const { record: current } = findCurrentOrLatestRecord(records);
-  const sortedAsc = sortByYearMonthAsc(records);
+  const { record: current } = findCurrentOrLatestRecord(records.filter(r => r.record_type !== "bonus"));
+  const sortedAsc = sortByYearMonthAsc(records.filter(r => r.record_type !== "bonus"));
   const currentIndex = current ? sortedAsc.findIndex((r) => r.id === current.id) : -1;
   const previous = currentIndex > 0 ? sortedAsc[currentIndex - 1] : undefined;
 

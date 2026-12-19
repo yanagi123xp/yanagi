@@ -1,7 +1,7 @@
 // 給与管理アプリ用の簡易Service Worker。
 // このアプリはデータを全てブラウザのlocalStorageに保存しており、外部との通信を行わないため、
 // ページ・静的アセットをキャッシュしておけば、電波が無い場所でもアプリを開いて使い続けられる。
-const CACHE_NAME = "salary-app-shell-v4-20261219";
+const CACHE_NAME = "salary-app-shell-v5-separate-bonus";
 
 self.addEventListener("install", () => {
   self.skipWaiting();

@@ -29,18 +29,20 @@ export default function HomePage() {
         >
           給与を登録する
         </Link>
+        <Link href="/register/bonus" className="text-accent font-semibold">ボーナスを登録する</Link>
       </div>
     );
   }
 
-  const summary = summarize(current);
+  const monthlyRecords = records.filter(r => r.year === current.year && r.month === current.month);
+  const summary = monthlyRecords.map(summarize).reduce((sum, r) => ({ income: sum.income+r.income, deduction: sum.deduction+r.deduction, net: sum.net+r.net, overtimePay: sum.overtimePay+r.overtimePay, overtimeHours: sum.overtimeHours+r.overtimeHours }), {income:0,deduction:0,net:0,overtimePay:0,overtimeHours:0});
   const yearSummary = summarizeYear(records, current.year);
 
   return (
     <div className="space-y-6">
       <header>
         <h1 className="text-sm font-medium text-muted">
-          {isActualCurrentMonth ? "今月の給与" : `${monthLabel(current.year, current.month)}の給与（最新）`}
+          {isActualCurrentMonth ? "今月の給与・ボーナス合計" : `${monthLabel(current.year, current.month)}の給与・ボーナス合計（最新）`}
         </h1>
         <p className="mt-2 text-4xl font-bold tabular-nums text-gray-900">
           {formatYen(summary.net)}
@@ -59,9 +61,13 @@ export default function HomePage() {
         <StatCard label="残業代" value={formatYen(summary.overtimePay)} />
       </div>
 
+      <section className="space-y-2">
+        <h2 className="text-sm font-semibold">今月の明細（別々に登録）</h2>
+        {monthlyRecords.map(r => <Link key={r.id} href={"/history/"+r.id} className="flex justify-between rounded-xl border border-card-border p-3"><span>{r.record_type === "bonus" ? "ボーナス" : "給与"}</span><strong>{formatYen(summarize(r).net)}</strong></Link>)}
+      </section>
       <section>
         <h2 className="mb-3 text-sm font-medium text-muted">
-          {current.year}年の給与
+          {current.year}年の給与・ボーナス合計
         </h2>
         <Card>
           <dl className="grid grid-cols-2 gap-y-5">
@@ -84,8 +90,9 @@ export default function HomePage() {
         href="/register"
         className="block rounded-2xl bg-accent px-6 py-3 text-center font-semibold text-white active:scale-[0.98]"
       >
-        今月の給与を登録・編集する
+        給与を登録する
       </Link>
+      <Link href="/register/bonus" className="block rounded-2xl border border-accent px-6 py-3 text-center font-semibold text-accent">ボーナスを別に登録する</Link>
     </div>
   );
 }

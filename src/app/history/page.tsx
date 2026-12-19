@@ -14,7 +14,7 @@ export default function HistoryPage() {
 
   return (
     <div>
-      <h1 className="mb-6 text-lg font-bold text-gray-900">給与履歴</h1>
+      <h1 className="mb-6 text-lg font-bold text-gray-900">給与・ボーナス履歴</h1>
 
       {sorted.length === 0 && (
         <div className="flex flex-col items-center gap-4 pt-16 text-center">
@@ -34,7 +34,7 @@ export default function HistoryPage() {
             <Card className="active:scale-[0.99]">
               <div className="flex items-center justify-between">
                 <p className="text-sm font-semibold text-gray-700">
-                  {monthLabel(record.year, record.month)}
+                  {monthLabel(record.year, record.month)}　{record.record_type === "bonus" ? "ボーナス" : "給与"}
                 </p>
                 <span className="text-muted">›</span>
               </div>

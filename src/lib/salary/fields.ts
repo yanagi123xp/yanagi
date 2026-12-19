@@ -10,6 +10,7 @@ import type { SalaryRecordRow } from "@/types/salary";
 
 export type NumericSalaryKey = Exclude<
   keyof SalaryRecordRow,
+  | "record_type"
   | "id"
   | "year"
   | "month"

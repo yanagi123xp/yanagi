@@ -11,6 +11,7 @@ export type CustomLineItem = {
 
 export type SalaryRecordRow = {
   id: string;
+  record_type?: "salary" | "bonus";
   year: number;
   month: number;
   pay_date: string | null;

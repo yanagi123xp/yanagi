@@ -109,7 +109,7 @@ export type ForecastResult = {
 // 単純平均による予測：今年の月別総支給の平均 × 12ヶ月（賞与も支給額に含まれているためそのまま合算される）
 export function forecastAnnualIncome(records: SalaryRecordRow[], year: number): ForecastResult {
   const yearRecords = records.filter((r) => r.year === year);
-  const monthsRecorded = yearRecords.length;
+  const monthsRecorded = new Set(yearRecords.map(r => r.month)).size;
   const currentYearIncome = yearRecords.reduce((sum, r) => sum + totalIncome(r), 0);
 
   if (monthsRecorded === 0) {
@@ -143,7 +143,8 @@ export type OvertimeAnalysis = {
 export function analyzeOvertime(records: SalaryRecordRow[], year: number, current?: SalaryRecordRow): OvertimeAnalysis {
   const yearRecords = records.filter((r) => r.year === year);
   const yearlyHours = yearRecords.reduce((sum, r) => sum + (r.overtime_hours ?? 0), 0);
-  const averageMonthlyHours = yearRecords.length > 0 ? yearlyHours / yearRecords.length : 0;
+  const salaryMonths = new Set(yearRecords.filter(r => r.record_type !== "bonus").map(r => r.month)).size;
+  const averageMonthlyHours = salaryMonths > 0 ? yearlyHours / salaryMonths : 0;
 
   const thisMonthHours = current?.overtime_hours ?? 0;
   const thisMonthPay = current?.overtime_pay ?? 0;

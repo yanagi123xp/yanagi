@@ -7,7 +7,7 @@ import { sortByYearMonthAsc } from "@/lib/salary/calc";
 import { formatHours } from "@/lib/format";
 
 export default function OvertimeTrendChart({ records }: { records: SalaryRecordRow[] }) {
-  const data = sortByYearMonthAsc(records)
+  const data = sortByYearMonthAsc(records.filter(r => r.record_type !== "bonus"))
     .slice(-12)
     .map((r) => ({
       label: `${r.month}月`,

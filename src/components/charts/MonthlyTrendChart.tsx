@@ -15,13 +15,13 @@ import { netPay, sortByYearMonthAsc, totalIncome } from "@/lib/salary/calc";
 import { formatYen } from "@/lib/format";
 
 export default function MonthlyTrendChart({ records }: { records: SalaryRecordRow[] }) {
-  const data = sortByYearMonthAsc(records)
-    .slice(-12)
-    .map((r) => ({
-      label: `${r.month}月`,
-      手取り: netPay(r),
-      総支給: totalIncome(r),
-    }));
+  const months = new Map<string, { label: string; 手取り: number; 総支給: number }>();
+  for (const r of sortByYearMonthAsc(records)) {
+    const key = r.year + "-" + r.month;
+    const row = months.get(key) ?? { label: r.year + "年" + r.month + "月", 手取り: 0, 総支給: 0 };
+    row.手取り += netPay(r); row.総支給 += totalIncome(r); months.set(key, row);
+  }
+  const data = [...months.values()].slice(-12);
 
   if (data.length === 0) return null;
 
